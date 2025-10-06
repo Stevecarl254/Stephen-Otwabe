@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Me - Stephen Otwabe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    /* Fade-in animation */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1s ease-out;
+    }
+    .fade-in.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated underline below About Me */
+    .animated-underline {
+      width: 120px;
+      height: 4px;
+      margin: 12px auto 0 auto;
+      background: repeating-linear-gradient(
+        to right,
+        #f97316 0,
+        #f97316 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      background-size: 40px 4px;
+      animation: moveLine 2s linear infinite;
+    }
+    @keyframes moveLine {
+      from { background-position: 0 0; }
+      to { background-position: 40px 0; }
+    }
+
+    /* Timeline fix */
+    .timeline-entry {
+      position: relative;
+      padding-left: 2.5rem;
+    }
+    .timeline-entry::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6rem;
+      width: 12px;
+      height: 12px;
+      background-color: #f97316;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body class="font-sans bg-white text-gray-800">
+
+<!-- Header -->
+<header id="site-header" class="fixed top-0 left-0 w-full z-50 bg-gray-200/70 backdrop-blur-md shadow-sm transition-all">
+  <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+    <a href="/" class="flex items-center gap-3">
+      <span class="text-2xl font-bold text-orange-500">Stephen Otwabe</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex gap-8 text-gray-800 font-medium">
+      <a href="home.html" class="hover:text-orange-500 transition">Home</a>
+      <a href="about.html" class="hover:text-orange-500 transition">About</a>
+      <a href="service.html" class="hover:text-orange-500 transition">service</a>
+      <a href="#contact" class="hover:text-orange-500 transition">Contact</a>
+    </nav>
+
+    <!-- Mobile Nav Button -->
+    <button id="menu-btn" aria-label="Open menu" aria-expanded="false" class="md:hidden p-2">
+      <i data-feather="menu"></i>
+    </button>
+  </div>
+
+  <!-- Mobile Dropdown -->
+  <div id="mobile-menu"
+       class="absolute top-full right-0 w-64 bg-white shadow-md transform translate-x-full transition-transform duration-300 ease-out md:hidden">
+    <button id="close-btn" aria-label="Close menu" class="text-gray-700 text-2xl p-4 flex justify-end w-full">
+      <i data-feather="x"></i>
+    </button>
+    <nav class="flex flex-col px-6 pb-6 space-y-4">
+      <a href="home.html" class="hover:text-orange-500">Home</a>
+      <a href="about.html" class="hover:text-orange-500">About</a>
+      <a href="service.html" class="hover:text-orange-500">service</a>
+      <a href="#contact" class="hover:text-orange-500">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="relative h-screen flex flex-col items-center justify-center text-center text-white">
+  <img src="carl.png" alt="Stephen Otwabe" class="absolute inset-0 w-full h-full object-cover">
+  <div class="absolute inset-0 bg-black opacity-90"></div>
+  <div class="relative z-10 fade-in">
+    <h2 class="text-4xl md:text-6xl font-bold">About Me</h2>
+    <div class="animated-underline"></div>
+    <p class="mt-4 text-lg md:text-xl">Stephen Otwabe — ICT Specialist at Parliament of Kenya</p>
+  </div>
+  <div class="absolute bottom-6 z-10 animate-bounce">
+    <i data-feather="chevron-down" class="w-8 h-8 text-orange-500"></i>
+  </div>
+</section>
+
+<!-- Current Role Highlight -->
+<section class="max-w-4xl mx-auto px-6 py-12 fade-in">
+  <div class="bg-white shadow-lg rounded-xl p-6 flex items-center gap-6 border-l-4 border-orange-500">
+    <i data-feather="briefcase" class="w-12 h-12 text-orange-500"></i>
+    <div>
+      <h3 class="text-2xl font-bold text-gray-900">Current Role</h3>
+      <p class="text-gray-700 mt-2">
+        Serving in the <span class="font-semibold">ICT Department, Hospitality Sector</span> at the 
+        <span class="text-orange-500 font-bold">Parliament of Kenya</span> since 2025. 
+        Focused on digital transformation, IT systems, and secure infrastructure.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Who I Am -->
+<section class="max-w-5xl mx-auto px-6 py-16 fade-in">
+  <h3 class="text-3xl font-bold text-gray-900 mb-4">Who I Am</h3>
+  <p class="text-gray-700 leading-relaxed">
+    I’m Stephen Otwabe, an IT professional working at the <span class="font-semibold text-orange-500">Parliament of Kenya ICT Department</span> since 2025.  
+    I specialize in cloud computing, cybersecurity, and software development, with a focus on delivering modern solutions that make real impact.
+  </p>
+</section>
+
+<!-- Skills -->
+<section class="bg-gray-50 py-16 fade-in">
+  <div class="max-w-6xl mx-auto px-6">
+    <h3 class="text-3xl font-bold text-gray-900 mb-10 text-center">Skills & Expertise</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+      <div class="p-6 shadow rounded-lg hover:shadow-lg transition">
+        <i data-feather="cloud" class="w-12 h-12 text-orange-500 mx-auto mb-4"></i>
+        <h4 class="font-bold">Cloud Computing</h4>
+        <p class="text-gray-600 mt-2">AWS, Azure, scalable & secure cloud systems.</p>
+      </div>
+      <div class="p-6 shadow rounded-lg hover:shadow-lg transition">
+        <i data-feather="shield" class="w-12 h-12 text-orange-500 mx-auto mb-4"></i>
+        <h4 class="font-bold">Cybersecurity</h4>
+        <p class="text-gray-600 mt-2">Risk management & enterprise IT security.</p>
+      </div>
+      <div class="p-6 shadow rounded-lg hover:shadow-lg transition">
+        <i data-feather="code" class="w-12 h-12 text-orange-500 mx-auto mb-4"></i>
+        <h4 class="font-bold">Software Development</h4>
+        <p class="text-gray-600 mt-2">Building efficient and scalable applications.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline -->
+<section class="max-w-6xl mx-auto px-6 py-16 fade-in">
+  <h3 class="text-3xl font-bold text-gray-900 mb-10 text-center">My Journey</h3>
+  <div class="space-y-8 border-l-2 border-orange-500 pl-6">
+    <div class="timeline-entry">
+      <h4 class="text-xl font-semibold">2025 – Present</h4>
+      <p class="text-gray-600">ICT Specialist, Parliament of Kenya — Supporting digital transformation & innovation.</p>
+    </div>
+    <div class="timeline-entry">
+      <h4 class="text-xl font-semibold">2023 – 2025</h4>
+      <p class="text-gray-600">IT Specialist — Delivered cloud, software, and cybersecurity solutions to institutions.</p>
+    </div>
+    <div class="timeline-entry">
+      <h4 class="text-xl font-semibold">2023</h4>
+      <p class="text-gray-600">IT Support Engineer — Providing technical support and training teams.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-16 text-center fade-in">
+  <h3 class="text-3xl font-bold mb-4">Let’s Work Together</h3>
+  <div class="w-40 mx-auto mb-6 border-b-4 border-dotted border-orange-500 animate-pulse"></div>
+  <p class="mb-6 text-gray-700">I’m open to collaborations, projects, and innovative IT solutions.</p>
+  <a href="contact.html" class="border-2 border-orange-500 text-orange-500 font-bold px-6 py-3 rounded-full shadow hover:bg-orange-50 transition">Contact Me</a>
+</section>
+
+<!-- Footer -->
+<footer class="bg-[#0a1a2f] text-white py-10 fade-in">
+  <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- About -->
+    <div>
+      <h4 class="font-bold text-lg mb-4 text-orange-500">About</h4>
+      <p class="text-gray-300">I’m Stephen Otwabe, dedicated to IT innovation, cloud computing, and digital transformation.</p>
+    </div>
+    <!-- Quick Links -->
+    <div>
+      <h4 class="font-bold text-lg mb-4 text-orange-500">Quick Links</h4>
+      <ul class="space-y-2">
+        <li><a href="home.html" class="hover:text-orange-500">Home</a></li>
+        <li><a href="about.html" class="hover:text-orange-500">About</a></li>
+        <li><a href="service.html" class="hover:text-orange-500">service</a></li>
+        <li><a href="#contact" class="hover:text-orange-500">Contact</a></li>
+      </ul>
+    </div>
+    <!-- Social -->
+    <div>
+      <h4 class="font-bold text-lg mb-4 text-orange-500">Follow Me</h4>
+      <div class="flex space-x-4">
+        <a href="https://www.linkedin.com/in/stephen-otwabe-b092aa297/" class="hover:text-orange-500"><i data-feather="linkedin"></i></a>
+        <a href="https://github.com/Stevecarl254" class="hover:text-orange-500"><i data-feather="github"></i></a>
+        <a href="https://www.instagram.com/stevo_carl/" class="hover:text-orange-500"><i data-feather="instagram"></i></a>
+        <a href="https://www.facebook.com/share/1Zab2YzAkZ/" class="hover:text-orange-500"><i data-feather="facebook"></i></a>
+      </div>
+    </div>
+  </div>
+  <p class="text-center text-gray-400 mt-8">© 2025 Stephen Otwabe. All Rights Reserved.</p>
+</footer>
+
+<!-- Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.feather) feather.replace();
+
+  const menuBtn = document.getElementById('menu-btn');
+  const closeBtn = document.getElementById('close-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  const openMenu = () => {
+    mobileMenu.classList.remove('translate-x-full');
+    mobileMenu.classList.add('translate-x-0');
+    menuBtn.setAttribute('aria-expanded', 'true');
+  };
+
+  const closeMenu = () => {
+    mobileMenu.classList.add('translate-x-full');
+    mobileMenu.classList.remove('translate-x-0');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  menuBtn.addEventListener('click', openMenu);
+  closeBtn.addEventListener('click', closeMenu);
+
+  mobileMenu.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', closeMenu)
+  );
+
+  // Fade in on scroll
+  const fadeEls = document.querySelectorAll('.fade-in');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('show');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  fadeEls.forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>

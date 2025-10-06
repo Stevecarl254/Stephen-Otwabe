@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Global */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body { background: linear-gradient(135deg, #eef2f7, #f9f9f9); color: #0a2342; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 40px;
+      background: rgba(128,128,128,0.6);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #0a2342; }
+    nav { display: flex; gap: 25px; }
+    nav a { font-weight: 500; transition: color 0.3s; }
+    nav a:hover { color: #ff6600; }
+    .hamburger { display: none; font-size: 1.8rem; cursor: pointer; }
+
+    /* Mobile Nav */
+    .mobile-nav {
+      position: fixed; top: 0; right: -280px;
+      width: 280px; height: 100vh;
+      background: rgba(128,128,128,0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 25px;
+      transition: right 0.4s ease-in-out; z-index: 9999;
+    }
+    .mobile-nav.open { right: 0; }
+    .mobile-nav a { color: #fff; font-size: 1.2rem; }
+    .mobile-nav a:hover { color: #ff6600; }
+    .close-btn { position: absolute; top: 20px; right: 20px; font-size: 1.8rem; color: #fff; cursor: pointer; }
+
+    /* Contact Section */
+    #contact {
+      padding: 100px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    #contact h2 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+      text-align: center;
+      color: #0a2342;
+      font-weight: 700;
+    }
+    #contact p {
+      text-align: center;
+      margin-bottom: 70px;
+      color: #555;
+      font-size: 1.1rem;
+    }
+
+    /* Decorative Shapes */
+    #contact::before, #contact::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      z-index: 0;
+    }
+    #contact::before {
+      width: 250px; height: 250px;
+      background: rgba(255, 102, 0, 0.15);
+      top: -80px; left: -80px;
+    }
+    #contact::after {
+      width: 300px; height: 300px;
+      background: rgba(10, 35, 66, 0.15);
+      bottom: -100px; right: -100px;
+    }
+
+    .contact-container {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 50px; max-width: 1100px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+
+    /* Contact Info */
+    .contact-info {
+      display: flex; flex-direction: column; gap: 25px;
+      padding: 40px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transform: translateX(-60px); opacity: 0;
+      transition: all 0.7s ease;
+    }
+    .contact-info.show { transform: translateX(0); opacity: 1; }
+    .info-item { display: flex; align-items: center; gap: 15px; }
+    .info-item i { font-size: 1.5rem; color: #ff6600; }
+    .info-item p { font-size: 1rem; color: #333; }
+
+    /* Contact Form */
+    .contact-form {
+      padding: 40px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transform: translateX(60px); opacity: 0;
+      transition: all 0.7s ease;
+    }
+    .contact-form.show { transform: translateX(0); opacity: 1; }
+    form { display: flex; flex-direction: column; gap: 20px; }
+    input, textarea {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: rgba(255,255,255,0.9);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+      transition: box-shadow 0.3s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.3);
+    }
+    button {
+      background: #ff6600; color: #fff;
+      padding: 15px; border: none; border-radius: 12px;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s;
+    }
+    button:hover { background: #e05500; transform: translateY(-3px); }
+
+    /* Map - Glassmorphic + Glow */
+    .map-container {
+      margin-top: 60px;
+      border-radius: 20px;
+      overflow: hidden;
+      max-width: 1100px;
+      margin-left: auto; margin-right: auto;
+      opacity: 0; transform: scale(0.9);
+      transition: all 0.8s ease;
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.4);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      animation: glowPulse 4s infinite alternate ease-in-out;
+    }
+    .map-container.show { opacity: 1; transform: scale(1); }
+    iframe {
+      width: 100%; height: 400px; border: none;
+      border-radius: 20px;
+    }
+
+    /* Glowing Pulse Animation */
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 15px rgba(255, 102, 0, 0.6), 0 0 30px rgba(10, 35, 66, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(255, 102, 0, 0.9), 0 0 45px rgba(10, 35, 66, 0.6); }
+      100% { box-shadow: 0 0 15px rgba(255, 102, 0, 0.6), 0 0 30px rgba(10, 35, 66, 0.3); }
+    }
+
+    /* Footer */
+    footer {
+      background: #0a2342;
+      color: #fff;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 80px;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 20px; }
+    .footer-links a {
+      color: #ff6600; font-size: 1.2rem;
+      transform: scale(0.5); opacity: 0;
+      transition: transform 0.5s ease, opacity 0.5s ease, color 0.3s;
+    }
+    .footer-links a.visible { transform: scale(1); opacity: 1; }
+    .footer-links a:hover { color: #fff; }
+
+    /* Responsive */
+    @media(max-width: 900px) {
+      .contact-container { grid-template-columns: 1fr; }
+      .contact-info, .contact-form { transform: translateY(40px); }
+    }
+    @media(max-width: 768px) {
+      nav { display: none; }
+      .hamburger { display: block; color: #0a2342; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">Stephen Otwabe</div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="service.html">Service</a>
+      <a href="contact.html" style="color:#ff6600;">Contact</a>
+    </nav>
+    <div class="hamburger"><i class="fas fa-bars"></i></div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <span class="close-btn" id="closeNav"><i class="fas fa-times"></i></span>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="service.html">Service</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2>Let’s Talk</h2>
+    <p>Have a project idea, a collaboration request, or just want to say hi? Reach out below.</p>
+    <div class="contact-container">
+      <!-- Contact Info -->
+      <div class="contact-info">
+        <div class="info-item"><i class="fas fa-envelope"></i><p>stevomaisiba1@gmail.com</p></div>
+        <div class="info-item"><i class="fas fa-phone"></i><p>+254 796 273 218</p></div>
+        <div class="info-item"><i class="fas fa-map-marker-alt"></i><p>Parliament of Kenya, Nairobi</p></div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="contact-form">
+        <form>
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Your Email" required>
+          <textarea rows="6" placeholder="Your Message" required></textarea>
+          <button type="submit">Send Message</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-container">
+      <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.857169548156!2d36.81724481534046!3d-1.2893096359794745!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f10d4fd1f2a15%3A0x1239d7de28c166a2!2sParliament%20of%20Kenya!5e0!3m2!1sen!2ske!4v1696240000000!5m2!1sen!2ske" 
+        allowfullscreen="" loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 MyPortfolio. All Rights Reserved.</p>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/stephen-otwabe-b092aa297/"><i class="fab fa-linkedin"></i></a>
+      <a href="https://github.com/Stevecarl254"><i class="fab fa-github"></i></a>
+      <a href="https://www.instagram.com/stevo_carl/"><i class="fab fa-instagram"></i></a>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    // Mobile nav toggle
+    const hamburger = document.querySelector('.hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    const closeNav = document.getElementById('closeNav');
+    hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
+    closeNav.addEventListener('click', () => mobileNav.classList.remove('open'));
+
+    // Scroll animations
+    function animateOnScroll(selector) {
+      const items = document.querySelectorAll(selector);
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if(entry.isIntersecting) entry.target.classList.add('show');
+          else entry.target.classList.remove('show');
+        });
+      }, { threshold: 0.2 });
+      items.forEach(el => obs.observe(el));
+    }
+    animateOnScroll('.contact-info');
+    animateOnScroll('.contact-form');
+    animateOnScroll('.map-container');
+
+    // Footer animation
+    const footerLinks = document.querySelectorAll('.footer-links a');
+    const footerObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          footerLinks.forEach((link, i) => {
+            setTimeout(() => link.classList.add('visible'), i * 200);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+    footerObserver.observe(document.querySelector('footer'));
+  </script>
+</body>
+</html>

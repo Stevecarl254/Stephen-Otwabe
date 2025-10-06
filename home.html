@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Website</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* your gradient classes (keeps the hero colors from the image) */
+    .gradient-bg {
+      background: linear-gradient(135deg, #0a1a4f, #f97316);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #0a1a4f, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* MOBILE MENU: slide-down animation (visual "comes down" effect) */
+    #mobile-menu {
+      transform-origin: top;
+      transform: scaleY(0);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition:
+        transform 260ms cubic-bezier(.2,.9,.4,1),
+        opacity 200ms ease,
+        max-height 300ms ease;
+    }
+
+    /* when open -> visible and expanded */
+    #mobile-menu.open {
+      transform: scaleY(1);
+      opacity: 1;
+      max-height: 520px; /* adjust if your menu has more items */
+    }
+
+    /* subtle backdrop when menu is open (optional) */
+    #mobile-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 26, 79, 0.12);
+      display: none;
+      z-index: 45;
+    }
+    #mobile-backdrop.show {
+      display: block;
+    }
+
+    /* ensure buttons/icons animate smoothly */
+    .menu-icon {
+      transition: transform 160ms ease, opacity 160ms ease;
+      display: inline-block;
+    }
+
+    /* small helper for nav links in the mobile panel */
+    #mobile-menu .nav-link {
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    /* Smooth transition for the underline */
+    #hero-name span {
+      transition: width 700ms ease;
+    }
+/* Underline "lights" animation */
+#hero-name span {
+  transition: width 1s ease, opacity 0.6s ease;
+  box-shadow: 0 0 6px rgba(249, 115, 22, 0.6), 0 0 12px rgba(249, 115, 22, 0.4);
+  display: inline-block;  /* makes span width match text */
+}
+
+    /* When active -> lights on */
+    #hero-name span.lit {
+      width: 100%;
+      animation: flicker 1.2s linear forwards;
+    }
+
+    /* Flicker effect to simulate lights going off/on */
+    @keyframes flicker {
+      0%   { opacity: 0; }
+      10%  { opacity: 1; }
+      20%  { opacity: 0.3; }
+      30%  { opacity: 1; }
+      45%  { opacity: 0.5; }
+      60%  { opacity: 1; }
+      75%  { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+/* smooth logo reveal */
+.logo-img {
+  opacity: 0.65;
+  transform: scale(0.95);
+  transition: transform 600ms cubic-bezier(.2,.9,.3,1), opacity 600ms ease;
+}
+
+/* when a slide is "in view" we make the logo pop */
+.logo-slide.in-view .logo-img {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* make sure the track preserves the transition set by Tailwind but JS may temporarily disable it for instant repositioning */
+#logoTrack { will-change: transform; }
+
+.testimonial-card {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.testimonial-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+#testimonial-track {
+  display: flex;
+  transition: transform 0.6s ease-in-out;
+  will-change: transform;
+}
+
+.testimonial-card {
+  flex: 0 0 100%; /* Always full width in mobile by default */
+  box-sizing: border-box;
+}
+
+/* Tablet: show 2 slides */
+@media (min-width: 768px) {
+  .testimonial-card {
+    flex: 0 0 50%;
+  }
+}
+
+/* Desktop: show 3 slides */
+@media (min-width: 1024px) {
+  .testimonial-card {
+    flex: 0 0 33.3333%;
+  }
+}
+
+  </style>
+
+</head>
+<body class="font-sans bg-white text-gray-900">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100 z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-between p-4">
+      <!-- Logo / brand -->
+      <a href="#" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md gradient-bg flex items-center justify-center shadow-sm"></div>
+        <span class="text-2xl font-bold gradient-text">StephenOtwabe</span>
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex gap-8 font-medium">
+        <a href="#home" class="text-indigo-900 hover:text-orange-500">Home</a>
+        <a href="about.html" class="text-indigo-900 hover:text-orange-500">About</a>
+        <a href="service.html" class="text-indigo-900 hover:text-orange-500">service</a>
+        <a href="contact.html" class="text-indigo-900 hover:text-orange-500">Contact</a>
+      </nav>
+
+      <!-- Mobile menu button -->
+      <button id="menu-btn"
+              class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-300"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+              aria-label="Toggle navigation">
+        <span class="sr-only">Open main menu</span>
+
+        <!-- Hamburger (shown by default) -->
+        <svg id="icon-open" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 menu-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+
+        <!-- Close (hidden by default) -->
+        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 menu-icon hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile sliding panel (placed inside header so it appears to "come down" from the header) -->
+    <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100">
+      <nav class="flex flex-col p-4 gap-1">
+        <a href="#home" class="nav-link block text-indigo-900 py-3 px-3 rounded hover:bg-indigo-50">Home</a>
+        <a href="about.html" class="nav-link block text-indigo-900 py-3 px-3 rounded hover:bg-indigo-50">About</a>
+        <a href="service.html" class="nav-link block text-indigo-900 py-3 px-3 rounded hover:bg-indigo-50">service</a>
+        <a href="contact.html" class="nav-link block text-indigo-900 py-3 px-3 rounded hover:bg-indigo-50">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+<!-- HERO SECTION -->
+<section id="home" class="relative min-h-screen flex items-center justify-center px-6 pt-36 overflow-hidden">
+  
+<!-- Background Image -->
+<div class="absolute inset-0" style="top: 80px;"> <!-- lowered image below header -->
+  <!-- Image -->
+  <img src="steve.png" alt="Hero Background" class="w-full h-full object-cover"> 
+
+  <!-- Black Transparent Layer -->
+  <div class="absolute inset-0 bg-black bg-opacity-75"></div>
+
+  <!-- Optional Text (if you already have a text block above, keep it separate) -->
+  <!--
+  <div class="absolute inset-0 flex flex-col justify-center items-center text-center text-white px-5">
+    <h1 class="text-4xl md:text-5xl font-bold mb-4">About Me</h1>
+    <p class="max-w-2xl text-lg md:text-xl leading-relaxed">
+      I’m Stephen Otwabe, working at the Parliament of Kenya in the ICT Department since 2025.
+      My journey began in 2023 — driven by a passion for technology and innovation.
+    </p>
+  </div>
+  -->
+</div>
+
+  <!-- Content -->
+  <div class="relative grid md:grid-cols-2 gap-12 items-center max-w-6xl z-10">
+    <!-- Left text -->
+    <div>
+      <h2 id="hero-name" class="text-4xl md:text-5xl font-extrabold mb-5 text-blue-950 relative inline-block"
+          style="-webkit-text-stroke: 1px white;">
+        Stephen Otwabe
+        <span class="absolute left-0 -bottom-2 h-1 bg-orange-500 inline-block w-0"></span>
+      </h2>
+      <h3 class="text-base md:text-lg mb-5 text-orange-500" style="text-shadow: 1px 1px 2px #000000;">
+        ICT Specialist | Innovator
+      </h3>
+<p class="mb-5 text-blue-400 text-lg md:text-xl font-medium" 
+   style="text-shadow: 1px 1px 3px rgba(0,0,0,0.6);">
+  Transforming technology into solutions that empower governance and innovation.
+</p>
+
+      <div class="flex space-x-4">
+        <a href="about.html" class="bg-blue-950 hover:bg-blue-800 text-white px-6 py-3 rounded-lg shadow-md">More About me</a>
+        <a href="contact.html" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg shadow-md">Contact Me</a>
+      </div>
+    </div>
+
+    <!-- Right design / shapes -->
+    <div class="relative flex justify-center">
+      <div class="w-64 h-64 gradient-bg rounded-2xl shadow-lg transform rotate-6"></div>
+      <div class="absolute top-10 left-10 w-48 h-48 bg-blue-950 rounded-xl shadow-md"></div>
+      <div class="absolute bottom-10 right-10 w-16 h-16 bg-orange-500 rounded-lg shadow-md"></div>
+    </div>
+  </div>
+</section>
+
+  <!-- WHAT I DO -->
+<section id="about" class="py-20 bg-gray-50 px-6">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-3xl font-bold text-[#0a1a4f] mb-12">What I Do</h2>
+    
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
+      
+      <!-- IT Consulting -->
+      <div data-aos="fade-up" class="bg-white text-[#0a1a4f] shadow-lg rounded-xl p-6 border-t-4 border-orange-500 hover:shadow-xl transition-transform transform hover:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" 
+             class="h-12 w-12 text-orange-500 mb-4 mx-auto" 
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M12 4v16m8-8H4"/>
+        </svg>
+        <h3 class="font-bold text-lg mb-2">IT Consulting</h3>
+        <p class="text-gray-600">Helping businesses leverage technology for growth and efficiency.</p>
+      </div>
+
+      <!-- Web Development -->
+      <div data-aos="fade-up" data-aos-delay="200" class="bg-white text-[#0a1a4f] shadow-lg rounded-xl p-6 border-t-4 border-orange-500 hover:shadow-xl transition-transform transform hover:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" 
+             class="h-12 w-12 text-orange-500 mb-4 mx-auto" 
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4z"/>
+        </svg>
+        <h3 class="font-bold text-lg mb-2">Web Development</h3>
+        <p class="text-gray-600">Building responsive, modern websites tailored to your needs.</p>
+      </div>
+
+      <!-- Innovation Strategy -->
+      <div data-aos="fade-up" data-aos-delay="400" class="bg-white text-[#0a1a4f] shadow-lg rounded-xl p-6 border-t-4 border-orange-500 hover:shadow-xl transition-transform transform hover:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" 
+             class="h-12 w-12 text-orange-500 mb-4 mx-auto" 
+             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M9 12h6m2 4H7m2-8h6M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        <h3 class="font-bold text-lg mb-2">Innovation Strategy</h3>
+        <p class="text-gray-600">Designing forward-thinking solutions for sustainable success.</p>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT (Skill Rings with Standalone Image) -->
+<section id="about" class="py-20 bg-gray-50 px-6">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-3xl font-bold text-[#0a1a4f] mb-12 fade-in">About Me</h2>
+
+    <div class="flex flex-col items-center">
+      
+      <!-- Standalone Image -->
+      <div class="relative w-40 h-40 sm:w-48 sm:h-48 md:w-56 md:h-56 mb-12 fade-in">
+        <img src="steve.png" alt="Stephen Otwabe"
+             class="w-full h-full object-cover rounded-full border-4 border-orange-500 shadow-xl">
+      </div>
+
+      <!-- Skill Rings -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
+        
+        <!-- Skill 1 -->
+        <div class="flex flex-col items-center fade-in">
+          <div class="relative w-32 h-32">
+            <svg class="absolute inset-0 transform -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+              <circle class="progress" data-value="95"
+                      cx="50" cy="50" r="45"
+                      stroke="url(#gradient)" stroke-width="10"
+                      stroke-linecap="round" fill="none"
+                      stroke-dasharray="283" stroke-dashoffset="283"/>
+              <defs>
+                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0a1a4f"/>
+                  <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-bold text-[#0a1a4f]">95%</div>
+          </div>
+          <p class="mt-3 font-medium text-gray-700">Problem Solving</p>
+        </div>
+
+        <!-- Skill 2 -->
+        <div class="flex flex-col items-center fade-in">
+          <div class="relative w-32 h-32">
+            <svg class="absolute inset-0 transform -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+              <circle class="progress" data-value="100"
+                      cx="50" cy="50" r="45"
+                      stroke="url(#gradient)" stroke-width="10"
+                      stroke-linecap="round" fill="none"
+                      stroke-dasharray="283" stroke-dashoffset="283"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-bold text-[#0a1a4f]">100%</div>
+          </div>
+          <p class="mt-3 font-medium text-gray-700">Innovation</p>
+        </div>
+
+        <!-- Skill 3 -->
+        <div class="flex flex-col items-center fade-in">
+          <div class="relative w-32 h-32">
+            <svg class="absolute inset-0 transform -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+              <circle class="progress" data-value="90"
+                      cx="50" cy="50" r="45"
+                      stroke="url(#gradient)" stroke-width="10"
+                      stroke-linecap="round" fill="none"
+                      stroke-dasharray="283" stroke-dashoffset="283"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-bold text-[#0a1a4f]">90%</div>
+          </div>
+          <p class="mt-3 font-medium text-gray-700">Leadership</p>
+        </div>
+
+        <!-- Skill 4 -->
+        <div class="flex flex-col items-center fade-in">
+          <div class="relative w-32 h-32">
+            <svg class="absolute inset-0 transform -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" stroke="#e5e7eb" stroke-width="10" fill="none"/>
+              <circle class="progress" data-value="85"
+                      cx="50" cy="50" r="45"
+                      stroke="url(#gradient)" stroke-width="10"
+                      stroke-linecap="round" fill="none"
+                      stroke-dasharray="283" stroke-dashoffset="283"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-bold text-[#0a1a4f]">85%</div>
+          </div>
+          <p class="mt-3 font-medium text-gray-700">Communication</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS / COMPANIES (replace your old partners block with this) -->
+<section id="partners" class="py-16 bg-gray-50">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-3xl font-bold text-[#0a1a4f] text-center mb-8">Worked With</h2>
+
+    <div class="relative">
+      <!-- viewport (used as root for sizing & optional observer) -->
+      <div id="logosViewport" class="overflow-hidden">
+        <!-- track -->
+<div id="logoTrack" class="flex gap-6 transition-transform duration-700 ease-in-out">
+  <!-- Blend -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="blendd(1).png" alt="Blend">
+  </div>
+
+  <!-- PARLIAMENT OF KENYA -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="Parliament.png" alt="Parliament of kenya">
+  </div>
+
+  <!-- ATHENA -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="athena.png" alt="Athena">
+  </div>
+
+  <!-- Zetech University -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="zetech.png" alt="Zetech University">
+  </div>
+
+  <!-- Daima Milk -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="daima.png" alt="Daima Milk">
+  </div>
+
+  <!-- eabl -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="eabl.png" alt="eabl">
+  </div>
+
+  <!-- Parliament of Kenya -->
+  <div class="logo-slide flex-shrink-0 w-1/2 md:w-1/4 flex justify-center items-center px-3">
+    <img class="logo-img h-24 object-contain" src="makeit.png" alt="Parliament of Kenya">
+  </div>
+</div>
+
+      <!-- Prev (left) -->
+      <button id="prevBtn" aria-label="Previous logos"
+              class="absolute top-1/2 left-2 -translate-y-1/2 bg-orange-500 hover:bg-orange-600 text-white p-3 rounded-full shadow-md focus:outline-none">
+        <!-- SVG arrow (no emoji) -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Next (right) -->
+      <button id="nextBtn" aria-label="Next logos"
+              class="absolute top-1/2 right-2 -translate-y-1/2 bg-orange-500 hover:bg-orange-600 text-white p-3 rounded-full shadow-md focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- HIGHLIGHTS SECTION -->
+<section id="highlights" class="py-20 bg-gray-50 px-6">
+  <div class="max-w-6xl mx-auto text-center mb-10">
+    <h2 class="text-3xl font-bold text-indigo-900 mb-4">Highlights</h2>
+    <p class="text-gray-600">Some quick facts that showcase my journey.</p>
+  </div>
+
+  <!-- Swiper container -->
+  <div class="swiper mySwiper max-w-4xl mx-auto">
+    <div class="swiper-wrapper">
+
+      <!-- Slide 1 -->
+      <div class="swiper-slide">
+        <div class="bg-white rounded-xl shadow-md p-10 flex flex-col items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" 
+               class="h-12 w-12 text-orange-500 mb-4" 
+               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M3 7h18M3 12h18M3 17h18"/>
+          </svg>
+          <h3 class="text-4xl font-extrabold text-orange-500 mb-2">100+</h3>
+          <p class="text-gray-700 font-medium">Projects Completed</p>
+        </div>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="swiper-slide">
+        <div class="bg-white rounded-xl shadow-md p-10 flex flex-col items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" 
+               class="h-12 w-12 text-orange-500 mb-4" 
+               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M12 8v4l3 3"/>
+          </svg>
+          <h3 class="text-4xl font-extrabold text-orange-500 mb-2">5+</h3>
+          <p class="text-gray-700 font-medium">Years Experience</p>
+        </div>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="swiper-slide">
+        <div class="bg-white rounded-xl shadow-md p-10 flex flex-col items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" 
+               class="h-12 w-12 text-orange-500 mb-4" 
+               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M5 13l4 4L19 7"/>
+          </svg>
+          <h3 class="text-4xl font-extrabold text-orange-500 mb-2">30+</h3>
+          <p class="text-gray-700 font-medium">Happy Clients</p>
+        </div>
+      </div>
+
+      <!-- Slide 4 -->
+      <div class="swiper-slide">
+        <div class="bg-white rounded-xl shadow-md p-10 flex flex-col items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" 
+               class="h-12 w-12 text-orange-500 mb-4" 
+               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M9 19V6h13M5 19V6h4"/>
+          </svg>
+          <h3 class="text-4xl font-extrabold text-orange-500 mb-2">4+</h3>
+          <p class="text-gray-700 font-medium">Awards Won</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pagination Dots -->
+    <div class="swiper-pagination mt-6"></div>
+  </div>
+</section>
+
+<!-- Swiper CSS -->
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const swiper = new Swiper(".mySwiper", {
+      slidesPerView: 1,
+      spaceBetween: 20,
+      loop: true,
+      autoplay: {
+        delay: 2500,
+        disableOnInteraction: false,
+      },
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+      breakpoints: {
+        768: { slidesPerView: 2 },
+        1024: { slidesPerView: 3 },
+      }
+    });
+
+    // Animate section on scroll
+    const highlights = document.getElementById("highlights");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          highlights.classList.add("opacity-100", "translate-y-0");
+        } else {
+          highlights.classList.remove("opacity-100", "translate-y-0");
+        }
+      });
+    }, { threshold: 0.2 });
+    highlights.classList.add("opacity-0", "translate-y-6", "transition-all", "duration-700");
+    observer.observe(highlights);
+  });
+</script>
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="py-20 bg-gray-50 relative">
+  <div class="max-w-6xl mx-auto px-6 text-center relative">
+    <h2 class="text-3xl md:text-4xl font-bold text-[#0a1a4f] mb-12">
+      What Clients Say
+    </h2>
+
+    <!-- Slider Container -->
+    <div class="relative overflow-hidden">
+      <!-- Track -->
+      <div id="testimonial-track" class="flex transition-transform duration-700 ease-in-out">
+        
+        <!-- Testimonial 1 -->
+        <div class="min-w-full md:min-w-1/2 lg:min-w-1/3 px-4">
+          <div class="bg-white shadow-lg rounded-xl p-8 h-full flex flex-col justify-between">
+            <svg class="w-10 h-10 text-orange-500 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M7 17a4 4 0 01-.88-7.9A5.002 5.002 0 0012 3v1a4 4 0 010 8h-1a4 4 0 01-4 4z" />
+            </svg>
+            <p class="text-gray-700 mb-6 italic">
+              “Stephen transformed how our department manages catering logistics. His IT systems streamlined inventory and staff coordination, saving us hours daily.”
+            </p>
+            <div>
+              <h4 class="font-semibold text-[#0a1a4f]">Robert Masongo</h4>
+              <p class="text-sm text-gray-500">Catering Manager, Parliament of Kenya</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="min-w-full md:min-w-1/2 lg:min-w-1/3 px-4">
+          <div class="bg-white shadow-lg rounded-xl p-8 h-full flex flex-col justify-between">
+            <svg class="w-10 h-10 text-orange-500 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M7 17a4 4 0 01-.88-7.9A5.002 5.002 0 0012 3v1a4 4 0 010 8h-1a4 4 0 01-4 4z" />
+            </svg>
+            <p class="text-gray-700 mb-6 italic">
+              “Stephen modernized our student records system with a secure solution. Efficiency improved by 30%, and errors dropped significantly.”
+            </p>
+            <div>
+              <h4 class="font-semibold text-[#0a1a4f]">Sarah Njeri</h4>
+              <p class="text-sm text-gray-500">IT Lead, Zetech University</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="min-w-full md:min-w-1/2 lg:min-w-1/3 px-4">
+          <div class="bg-white shadow-lg rounded-xl p-8 h-full flex flex-col justify-between">
+            <svg class="w-10 h-10 text-orange-500 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M7 17a4 4 0 01-.88-7.9A5.002 5.002 0 0012 3v1a4 4 0 010 8h-1a4 4 0 01-4 4z" />
+            </svg>
+            <p class="text-gray-700 mb-6 italic">
+              “Stephen developed a digital tracking tool that optimized our supply chain. The dashboards gave us real-time visibility we never had before.”
+            </p>
+            <div>
+              <h4 class="font-semibold text-[#0a1a4f]">David Otieno</h4>
+              <p class="text-sm text-gray-500">Operations Manager, EABL</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 4 -->
+        <div class="min-w-full md:min-w-1/2 lg:min-w-1/3 px-4">
+          <div class="bg-white shadow-lg rounded-xl p-8 h-full flex flex-col justify-between">
+            <svg class="w-10 h-10 text-orange-500 mb-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M7 17a4 4 0 01-.88-7.9A5.002 5.002 0 0012 3v1a4 4 0 010 8h-1a4 4 0 01-4 4z" />
+            </svg>
+            <p class="text-gray-700 mb-6 italic">
+              “Thanks to Stephen, our HR onboarding went paperless. His systems made it seamless for both employees and management.”
+            </p>
+            <div>
+              <h4 class="font-semibold text-[#0a1a4f]">Jane Mwikali</h4>
+              <p class="text-sm text-gray-500">HR Manager, Keringet Waters</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrows inside container -->
+      <button id="prevTestimonial" 
+        class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-orange-500 text-white p-3 rounded-full shadow-md hover:bg-orange-600 transition">
+        &#10094;
+      </button>
+      <button id="nextTestimonial" 
+        class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-orange-500 text-white p-3 rounded-full shadow-md hover:bg-orange-600 transition">
+        &#10095;
+      </button>
+    </div>
+  </div>
+</section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-20 bg-gray-50 px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="text-3xl font-bold text-indigo-900 mb-6">Contact Me</h2>
+      <form class="grid gap-6">
+        <input type="text" placeholder="Your Name" class="p-4 border rounded-lg w-full">
+        <input type="email" placeholder="Your Email" class="p-4 border rounded-lg w-full">
+        <textarea rows="5" placeholder="Your Message" class="p-4 border rounded-lg w-full"></textarea>
+        <button class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-lg shadow-md">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+<!-- BLOG / INSIGHTS SECTION -->
+<section id="blog" class="relative bg-white py-20 px-6 overflow-hidden">
+  <!-- Background roughage shapes -->
+  <div class="absolute top-0 left-0 w-72 h-72 bg-orange-100 rounded-full blur-3xl opacity-30 -z-10"></div>
+  <div class="absolute bottom-0 right-0 w-96 h-96 bg-gray-100 rounded-full blur-3xl opacity-40 -z-10"></div>
+
+  <div class="max-w-7xl mx-auto relative">
+    <!-- Section Header -->
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 relative inline-block">
+        Insights & Articles
+        <span class="block h-1 w-20 bg-orange-500 mx-auto mt-2 rounded-full"></span>
+      </h2>
+      <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
+        Sharing lessons, trends, and innovations in IT, technology, and digital transformation.
+      </p>
+    </div>
+
+    <!-- Blog Grid -->
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      
+      <!-- Blog Card 1 -->
+      <article class="blog-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transform transition duration-500 hover:-translate-y-2 hover:shadow-2xl opacity-0 translate-y-6">
+        <img src="IT.webp" alt="IT Governance" class="w-full h-48 object-cover">
+        <div class="p-6 flex flex-col">
+          <span class="text-sm text-orange-500 font-semibold uppercase mb-2">Governance</span>
+          <h3 class="text-xl font-bold text-gray-900 mb-3">How IT Transforms Governance in Africa</h3>
+          <p class="text-gray-600 mb-4">Exploring how digital systems improve efficiency, transparency, and service delivery in public institutions.</p>
+          <a href="https://strongholddata.com/benefits-of-it-governance/" class="mt-auto text-orange-500 hover:text-orange-600 font-semibold">Read More →</a>
+        </div>
+      </article>
+
+      <!-- Blog Card 2 -->
+      <article class="blog-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transform transition duration-500 hover:-translate-y-2 hover:shadow-2xl opacity-0 translate-y-6">
+        <img src="SME.jpg" alt="Cloud Solutions" class="w-full h-48 object-cover">
+        <div class="p-6 flex flex-col">
+          <span class="text-sm text-orange-500 font-semibold uppercase mb-2">Cloud</span>
+          <h3 class="text-xl font-bold text-gray-900 mb-3">Cloud Computing for SMEs in Kenya</h3>
+          <p class="text-gray-600 mb-4">Why small and medium businesses should adopt cloud to cut costs, scale faster, and stay secure.</p>
+          <a href="https://angani.co/blog/why-cloud-computing-is-the-game-changer-for-smes-in-kenya/" class="mt-auto text-orange-500 hover:text-orange-600 font-semibold">Read More →</a>
+        </div>
+      </article>
+
+      <!-- Blog Card 3 -->
+      <article class="blog-card bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transform transition duration-500 hover:-translate-y-2 hover:shadow-2xl opacity-0 translate-y-6">
+        <img src="cybersecurity.webp" alt="Cybersecurity AI" class="w-full h-48 object-cover">
+        <div class="p-6 flex flex-col">
+          <span class="text-sm text-orange-500 font-semibold uppercase mb-2">Cybersecurity</span>
+          <h3 class="text-xl font-bold text-gray-900 mb-3">AI & Cybersecurity: Trends to Watch</h3>
+          <p class="text-gray-600 mb-4">How artificial intelligence is shaping the future of security , both as a threat and a defense mechanism.</p>
+          <a href="https://medium.com/@Cyber-AppSec/top-10-cybersecurity-trends-to-watch-in-2025-fa0f0987c368" class="mt-auto text-orange-500 hover:text-orange-600 font-semibold">Read More →</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-[#0a1a4f] text-white pt-12 pb-6">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12">
+
+    <!-- Brand -->
+    <div>
+      <h2 class="text-2xl font-bold text-white mb-4">Stephen Otwabe</h2>
+      <p class="text-gray-300 text-sm">
+        Empowering innovation through IT solutions and digital transformation.
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h3 class="text-lg font-semibold text-orange-500 mb-4">Quick Links</h3>
+      <ul class="space-y-2">
+        <li><a href="#home" class="hover:text-orange-400 transition text-white">Home</a></li>
+        <li><a href="about.html" class="hover:text-orange-400 transition text-white">About</a></li>
+        <li><a href="service.html" class="hover:text-orange-400 transition text-white">service</a></li>
+        <li><a href="contact.html" class="hover:text-orange-400 transition text-white">Contact</a></li>
+      </ul>
+    </div>
+
+<!-- Social Media -->
+<div>
+  <h3 class="text-lg font-semibold text-orange-500 mb-4">Follow Me</h3>
+  <div class="flex space-x-4">
+
+    <!-- LinkedIn -->
+    <a href="https://www.linkedin.com/in/stephen-otwabe-b092aa297/" target="_blank"
+       class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-[#0a1a4f] hover:bg-orange-500 hover:text-white transition transform hover:scale-110">
+      <i class="fa-brands fa-linkedin-in text-xl"></i>
+    </a>
+
+    <!-- GitHub -->
+    <a href="https://github.com/Stevecarl254" target="_blank"
+       class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-[#0a1a4f] hover:bg-orange-500 hover:text-white transition transform hover:scale-110">
+      <i class="fa-brands fa-github text-xl"></i>
+    </a>
+
+    <!-- Instagram -->
+    <a href="https://www.instagram.com/stevo_carl/
+" target="_blank"
+       class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-[#0a1a4f] hover:bg-orange-500 hover:text-white transition transform hover:scale-110">
+      <i class="fa-brands fa-instagram text-xl"></i>
+    </a>
+
+    <!-- TikTok -->
+    <a href="https://www.tiktok.com/@steve_carl?_t=ZM-90K0BsAL5fH&_r=1"_blank"
+       class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-[#0a1a4f] hover:bg-orange-500 hover:text-white transition transform hover:scale-110">
+      <i class="fa-brands fa-tiktok text-xl"></i>
+    </a>
+
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/share/1Zab2YzAkZ/" target="_blank"
+       class="w-12 h-12 flex items-center justify-center rounded-full bg-white text-[#0a1a4f] hover:bg-orange-500 hover:text-white transition transform hover:scale-110">
+      <i class="fa-brands fa-facebook-f text-xl"></i>
+    </a>
+
+  </div>
+</div>
+
+<!-- FontAwesome CDN (place inside <head>) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Bottom Bar -->
+  <div class="border-t border-gray-700 mt-8 pt-4 text-center text-gray-400 text-sm">
+    <p>&copy; 2025 Stephen Otwabe. All Rights Reserved.</p>
+  </div>
+</footer>
+
+  <!-- MOBILE MENU SCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const menuBtn = document.getElementById('menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const openIcon = document.getElementById('icon-open');
+      const closeIcon = document.getElementById('icon-close');
+
+      function openMenu() {
+        mobileMenu.classList.add('open');
+        openIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+        menuBtn.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeMenu() {
+        mobileMenu.classList.remove('open');
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      menuBtn.addEventListener('click', function (e) {
+        // toggle
+        if (mobileMenu.classList.contains('open')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      });
+
+      // Close when a mobile nav link is clicked (so it collapses after navigation)
+      document.querySelectorAll('#mobile-menu .nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          closeMenu();
+        });
+      });
+
+      // If user resizes to desktop, ensure mobile menu is closed
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768 && mobileMenu.classList.contains('open')) {
+          closeMenu();
+        }
+      });
+
+      // Optional: close the menu when pressing ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+          closeMenu();
+        }
+      });
+    });
+      // Animate name on load and scroll
+      const heroName = document.getElementById('hero-name');
+      const heroLine = heroName.querySelector('span');
+
+      const animateName = () => {
+        heroName.classList.remove('opacity-0', 'translate-y-6');
+        heroName.classList.add('opacity-100', 'translate-y-0');
+        heroLine.style.width = '100%';
+      };
+
+      // IntersectionObserver to trigger every time it's visible
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateName();
+          } else {
+            // Reset when it leaves view (so it replays on scroll back)
+            heroName.classList.add('opacity-0', 'translate-y-6');
+            heroName.classList.remove('opacity-100', 'translate-y-0');
+            heroLine.style.width = '0';
+          }
+        });
+      }, { threshold: 0.6 });
+
+      observer.observe(heroName);
+
+  </script>
+
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    AOS.init({
+      duration: 1000,
+      once: false, // keeps animating when scrolling up/down
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const progressCircles = document.querySelectorAll('.progress');
+    const circumference = 2 * Math.PI * 45; // r=45
+
+    const animateProgress = (circle, value) => {
+      const offset = circumference - (value / 100) * circumference;
+      circle.style.transition = 'stroke-dashoffset 1.5s ease';
+      circle.style.strokeDashoffset = offset;
+    };
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const circle = entry.target;
+          const value = circle.dataset.value;
+          animateProgress(circle, value);
+        } else {
+          // reset when out of view (re-animate on scroll back)
+          circle.style.strokeDashoffset = circumference;
+        }
+      });
+    }, { threshold: 0.6 });
+
+    progressCircles.forEach(circle => {
+      circle.style.strokeDasharray = circumference;
+      circle.style.strokeDashoffset = circumference;
+      observer.observe(circle);
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const progressCircles = document.querySelectorAll('.progress');
+    const fadeElements = document.querySelectorAll('.fade-in');
+    const circumference = 2 * Math.PI * 45; // r=45
+
+    const animateProgress = (circle, value) => {
+      const offset = circumference - (value / 100) * circumference;
+      circle.style.transition = 'stroke-dashoffset 1.5s ease';
+      circle.style.strokeDashoffset = offset;
+    };
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (entry.target.classList.contains('progress')) {
+            animateProgress(entry.target, entry.target.dataset.value);
+          }
+          if (entry.target.classList.contains('fade-in')) {
+            entry.target.classList.add('show');
+          }
+        } else {
+          // Reset for re-animation
+          if (entry.target.classList.contains('progress')) {
+            entry.target.style.strokeDashoffset = circumference;
+          }
+          if (entry.target.classList.contains('fade-in')) {
+            entry.target.classList.remove('show');
+          }
+        }
+      });
+    }, { threshold: 0.4 });
+
+    progressCircles.forEach(circle => {
+      circle.style.strokeDasharray = circumference;
+      circle.style.strokeDashoffset = circumference;
+      observer.observe(circle);
+    });
+
+    fadeElements.forEach(el => observer.observe(el));
+  });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const track = document.getElementById("logoTrack");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const container = track.parentElement; // the overflow-hidden wrapper
+  const logos = Array.from(track.children);
+
+  let currentIndex = 0;
+
+  function getLogosPerView() {
+    const w = window.innerWidth;
+    if (w < 640) return 2;      // mobile
+    if (w < 768) return 3;      // tablet
+    // desktop: calculate how many fit in the visible area
+    const itemWidth = track.children[0].offsetWidth || 200;
+    return Math.max(1, Math.floor(container.offsetWidth / itemWidth));
+  }
+
+  let logosPerView = getLogosPerView();
+
+  function updateButtons() {
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+
+    // hide arrows entirely if everything fits
+    if (logosPerView >= logos.length) {
+      prevBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      return;
+    } else {
+      prevBtn.classList.remove("hidden");
+      nextBtn.classList.remove("hidden");
+    }
+
+    if (currentIndex <= 0) {
+      prevBtn.classList.add("opacity-50", "pointer-events-none");
+    } else {
+      prevBtn.classList.remove("opacity-50", "pointer-events-none");
+    }
+
+    if (currentIndex >= maxIndex) {
+      nextBtn.classList.add("opacity-50", "pointer-events-none");
+    } else {
+      nextBtn.classList.remove("opacity-50", "pointer-events-none");
+    }
+  }
+
+  function updateSlider(animate = true) {
+    logosPerView = getLogosPerView();
+    const itemWidth = track.children[0].offsetWidth;
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+    if (currentIndex > maxIndex) currentIndex = maxIndex;
+
+    const translateX = -(currentIndex * itemWidth);
+
+    // optionally disable transition for instant reposition (used on resize init)
+    if (!animate) {
+      track.style.transition = "none";
+      track.style.transform = `translateX(${translateX}px)`;
+      // force reflow then restore transition
+      requestAnimationFrame(() => {
+        track.style.transition = "";
+      });
+    } else {
+      track.style.transform = `translateX(${translateX}px)`;
+    }
+
+    updateButtons();
+  }
+
+  nextBtn.addEventListener("click", () => {
+    logosPerView = getLogosPerView();
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+    currentIndex = Math.min(maxIndex, currentIndex + 1);
+    updateSlider();
+  });
+
+  prevBtn.addEventListener("click", () => {
+    currentIndex = Math.max(0, currentIndex - 1);
+    updateSlider();
+  });
+
+  window.addEventListener("resize", () => {
+    updateSlider(false); // reposition without animation during resize
+  });
+
+  // performance hint
+  track.style.willChange = "transform";
+
+  // initialize position
+  updateSlider(false);
+});
+
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const track = document.getElementById('logoTrack');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  // safety: if elements are missing, bail out
+  if (!track || !prevBtn || !nextBtn) return;
+
+  const container = track.parentElement; // overflow-hidden wrapper
+  const logos = Array.from(track.children);
+  let currentIndex = 0;
+
+  function getLogosPerView() {
+    const w = window.innerWidth;
+    if (w < 640) return 2;   // mobile
+    if (w < 768) return 3;   // tablet
+    // desktop: how many items fit in view
+    const itemWidth = track.children[0].offsetWidth || 1;
+    return Math.max(1, Math.floor(container.offsetWidth / itemWidth));
+  }
+
+  function updateButtons() {
+    const logosPerView = getLogosPerView();
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+
+    // if everything fits, hide arrows on mobile
+    if (logosPerView >= logos.length) {
+      prevBtn.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      return;
+    } else {
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+    }
+
+    if (currentIndex <= 0) {
+      prevBtn.classList.add('opacity-50', 'pointer-events-none');
+    } else {
+      prevBtn.classList.remove('opacity-50', 'pointer-events-none');
+    }
+
+    if (currentIndex >= maxIndex) {
+      nextBtn.classList.add('opacity-50', 'pointer-events-none');
+    } else {
+      nextBtn.classList.remove('opacity-50', 'pointer-events-none');
+    }
+  }
+
+  function updateSlider(animate = true) {
+    const logosPerView = getLogosPerView();
+    const itemWidth = track.children[0].offsetWidth || (container.offsetWidth / logosPerView);
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+    if (currentIndex > maxIndex) currentIndex = maxIndex;
+
+    const translateX = -(currentIndex * itemWidth);
+
+    if (!animate) {
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${translateX}px)`;
+      // restore transition on next frame
+      requestAnimationFrame(() => { track.style.transition = ''; });
+    } else {
+      track.style.transform = `translateX(${translateX}px)`;
+    }
+
+    updateButtons();
+  }
+
+  nextBtn.addEventListener('click', () => {
+    const logosPerView = getLogosPerView();
+    const maxIndex = Math.max(0, logos.length - logosPerView);
+    currentIndex = Math.min(maxIndex, currentIndex + 1);
+    updateSlider();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    currentIndex = Math.max(0, currentIndex - 1);
+    updateSlider();
+  });
+
+  // Recalculate on resize (no animation)
+  window.addEventListener('resize', () => updateSlider(false));
+
+  // Ensure widths are correct after images load
+  window.addEventListener('load', () => updateSlider(false));
+
+  // Safety fallback (some images cached or slow): try again shortly after DOM ready
+  setTimeout(() => updateSlider(false), 250);
+
+  // performance hint
+  track.style.willChange = 'transform';
+
+  // initial position (no animation)
+  updateSlider(false);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const track = document.getElementById('logoTrack');
+  const viewport = document.getElementById('logosViewport');
+  const slides = Array.from(track.querySelectorAll('.logo-slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  let currentIndex = 0;
+
+  function slidesPerView() {
+    return window.innerWidth < 768 ? 2 : 4; // exactly 2 on mobile, 4 on desktop
+  }
+
+  function gapPx() {
+    // read CSS gap from the flex container (works in modern browsers)
+    const gap = getComputedStyle(track).gap;
+    return gap ? parseFloat(gap) : 24;
+  }
+
+  function slideStep() {
+    // slide width + gap
+    const w = slides[0].getBoundingClientRect().width;
+    return w + gapPx();
+  }
+
+  function maxIndex() {
+    return Math.max(0, slides.length - slidesPerView());
+  }
+
+  function updateButtons() {
+    const max = maxIndex();
+    prevBtn.classList.toggle('opacity-50', currentIndex <= 0);
+    prevBtn.classList.toggle('pointer-events-none', currentIndex <= 0);
+    nextBtn.classList.toggle('opacity-50', currentIndex >= max);
+    nextBtn.classList.toggle('pointer-events-none', currentIndex >= max);
+  }
+
+  function updateInView() {
+    // mark slides that are in the visible window [currentIndex, currentIndex + spv - 1]
+    const spv = slidesPerView();
+    slides.forEach((s, i) => {
+      if (i >= currentIndex && i < currentIndex + spv) {
+        s.classList.add('in-view');
+      } else {
+        s.classList.remove('in-view');
+      }
+    });
+  }
+
+  function updateSlider(animate = true) {
+    const step = slideStep();
+    const translateX = -(currentIndex * step);
+
+    if (!animate) {
+      // instant reposition (used on resize init)
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${translateX}px)`;
+      requestAnimationFrame(() => { track.style.transition = ''; });
+    } else {
+      track.style.transform = `translateX(${translateX}px)`;
+    }
+
+    updateButtons();
+    updateInView();
+  }
+
+  // button handlers
+  nextBtn.addEventListener('click', () => {
+    const max = maxIndex();
+    if (currentIndex < max) {
+      currentIndex++;
+      updateSlider();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      updateSlider();
+    }
+  });
+
+  // resize handling (recalculate slide / make sure index is valid)
+  window.addEventListener('resize', () => {
+    if (currentIndex > maxIndex()) currentIndex = maxIndex();
+    updateSlider(false);
+  });
+
+  // initial layout: wait a tick in case fonts/images need time, then initialize
+  // this avoids 0 widths causing miscalculation
+  requestAnimationFrame(() => updateSlider(false));
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const track = document.getElementById("testimonial-track");
+  const slides = track.children;
+  const prevBtn = document.getElementById("prevTestimonial");
+  const nextBtn = document.getElementById("nextTestimonial");
+
+  let currentIndex = 0;
+  const totalSlides = slides.length;
+  let autoSlideInterval;
+
+  // Update slider position
+  function updateSlider() {
+    const slideWidth = slides[0].getBoundingClientRect().width;
+    track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+  }
+
+  // Next / Prev
+  function nextSlide() {
+    currentIndex = (currentIndex + 1) % totalSlides;
+    updateSlider();
+  }
+
+  function prevSlide() {
+    currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+    updateSlider();
+  }
+
+  nextBtn.addEventListener("click", () => {
+    nextSlide();
+    resetAutoSlide();
+  });
+
+  prevBtn.addEventListener("click", () => {
+    prevSlide();
+    resetAutoSlide();
+  });
+
+  // Auto slide
+  function startAutoSlide() {
+    autoSlideInterval = setInterval(nextSlide, 6000); // change timing here
+  }
+
+  function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    startAutoSlide();
+  }
+
+  startAutoSlide();
+
+  // Swipe support for mobile
+  let startX = 0;
+  let isDragging = false;
+
+  track.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    isDragging = true;
+  });
+
+  track.addEventListener("touchmove", (e) => {
+    if (!isDragging) return;
+    const diff = e.touches[0].clientX - startX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        prevSlide();
+      } else {
+        nextSlide();
+      }
+      isDragging = false;
+      resetAutoSlide();
+    }
+  });
+
+  track.addEventListener("touchend", () => {
+    isDragging = false;
+  });
+
+  // Responsive adjustment (recalculate slide width)
+  window.addEventListener("resize", updateSlider);
+
+  // Initialize
+  updateSlider();
+});
+function updateSlider() {
+  const container = document.querySelector(".overflow-hidden"); // wrapper div
+  const slideWidth = container.getBoundingClientRect().width;
+  let slidesPerView = 1;
+
+  if (window.innerWidth >= 1024) {
+    slidesPerView = 3;
+  } else if (window.innerWidth >= 768) {
+    slidesPerView = 2;
+  }
+
+  track.style.transform = `translateX(-${currentIndex * (slideWidth / slidesPerView)}px)`;
+}
+
+// BLOG SECTION SCROLL ANIMATIONS
+document.addEventListener("DOMContentLoaded", () => {
+  const blogCards = document.querySelectorAll(".blog-card");
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove("opacity-0", "translate-y-6");
+        entry.target.classList.add("opacity-100", "translate-y-0");
+      } else {
+        entry.target.classList.add("opacity-0", "translate-y-6");
+        entry.target.classList.remove("opacity-100", "translate-y-0");
+      }
+    });
+  }, { threshold: 0.2 });
+
+  blogCards.forEach(card => observer.observe(card));
+});
+
+</script>
+
+</body>
+</html>

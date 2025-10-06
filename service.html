@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills & Services</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    /* Global Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden; /* 🔥 Prevents horizontal scrolling */
+    }
+
+    body {
+      background: #f9f9f9;
+      color: #0a2342;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(128,128,128,0.6);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      transition: background 0.4s ease-in-out;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0a2342;
+    }
+
+    nav {
+      display: flex;
+      gap: 25px;
+      transition: opacity 0.4s ease;
+    }
+
+    nav a {
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #ff6600;
+    }
+
+    .hamburger {
+      display: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 10001; /* 🔥 ensures menu button always visible */
+    }
+
+    /* Mobile Nav */
+    .mobile-nav {
+      position: fixed;
+      top: 0;
+      right: -280px;
+      width: 280px;
+      height: 100vh;
+      background: rgba(128,128,128,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+      transition: right 0.4s ease-in-out;
+      z-index: 10000;
+    }
+
+    .mobile-nav.open {
+      right: 0;
+    }
+
+    .mobile-nav a {
+      color: #fff;
+      font-size: 1.2rem;
+      transition: color 0.3s;
+    }
+
+    .mobile-nav a:hover {
+      color: #ff6600;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 1.8rem;
+      color: #fff;
+      cursor: pointer;
+      z-index: 10001; /* 🔥 ensures close button is visible */
+    }
+
+    /* Skills Section */
+    #skills {
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    #skills h2 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #0a2342;
+    }
+
+    #skills p {
+      margin-bottom: 50px;
+      color: #555;
+    }
+
+    .skills-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .skill-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 30px 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.6s ease;
+    }
+
+    .skill-card:nth-child(odd) { transform: translateX(-50px); }
+    .skill-card:nth-child(even) { transform: translateX(50px); }
+
+    .skill-card.show {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+
+    .skill-card i {
+      font-size: 40px;
+      color: #ff6600;
+      margin-bottom: 15px;
+    }
+
+    .skill-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .skill-card p {
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    /* Footer */
+    footer {
+      background: #0a2342;
+      color: #fff;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 80px;
+    }
+
+    footer p {
+      margin-bottom: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: #ff6600;
+      font-size: 1.2rem;
+      transform: scale(0.5);
+      opacity: 0;
+      transition: transform 0.5s ease, opacity 0.5s ease, color 0.3s;
+    }
+
+    .footer-links a.visible {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .footer-links a:hover {
+      color: #fff;
+    }
+
+    /* Workflow Section */
+    #workflow {
+      padding: 100px 20px;
+      background: linear-gradient(135deg, #f9f9f9, #eef2f7);
+      text-align: center;
+      position: relative;
+    }
+
+    #workflow h2 {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      color: #0a2342;
+      font-weight: 700;
+    }
+
+    #workflow p {
+      margin-bottom: 70px;
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, #ff6600, #0a2342);
+      transform: translateX(-50%);
+    }
+
+    .timeline-step {
+      position: relative;
+      width: 50%;
+      padding: 30px 40px;
+      box-sizing: border-box;
+      opacity: 0;
+      transition: all 0.8s ease;
+    }
+
+    .timeline-step.left { left: 0; text-align: right; transform: translateX(-60px); }
+    .timeline-step.right { left: 50%; text-align: left; transform: translateX(60px); }
+
+    .timeline-step.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-step .icon {
+      width: 70px;
+      height: 70px;
+      background: #fff;
+      border: 3px solid #ff6600;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #ff6600;
+      position: absolute;
+      top: 20px;
+      right: -35px;
+      z-index: 2;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      transition: all 0.4s ease;
+    }
+
+    .timeline-step.right .icon { left: -35px; right: auto; }
+
+    .timeline-step .icon.bounce {
+      animation: bounceScale 0.6s ease forwards;
+    }
+
+    @keyframes bounceScale {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .timeline-step .content {
+      background: #fff;
+      padding: 25px 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      display: inline-block;
+      max-width: 300px;
+    }
+
+    .timeline-step h3 {
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+      color: #0a2342;
+    }
+
+    .timeline-step p {
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    /* Mobile */
+    @media(max-width: 768px) {
+      .timeline::before { left: 35px; }
+      .timeline-step {
+        width: 100%;
+        padding-left: 80px;
+        padding-right: 20px;
+        text-align: left !important;
+        left: 0 !important;
+        transform: translateX(-40px);
+      }
+      .timeline-step .icon {
+        left: 10px !important;
+        right: auto !important;
+        transform: translateX(0);
+      }
+      .timeline-step .content { max-width: 100%; }
+      nav { display: none; }
+      .hamburger { display: block; color: #0a2342; }
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- Header -->
+  <header>
+    <div class="logo">Stephen Otwabe</div>
+    <nav>
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="service.html" style="color:#ff6600;">service</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="hamburger"><i class="fas fa-bars"></i></div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <span class="close-btn" id="closeNav"><i class="fas fa-times"></i></span>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="service.html">service</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- Skills Page -->
+  <section id="skills">
+    <h2>Skills & Services</h2>
+    <p>Here’s what I specialize in:</p>
+
+    <div class="skills-container">
+      <div class="skill-card"><i class="fas fa-code"></i><h3>Software Development</h3><p>Building scalable and efficient applications.</p></div>
+      <div class="skill-card"><i class="fas fa-lightbulb"></i><h3>Brand Strategy</h3><p>Helping brands align vision, design, and execution.</p></div>
+      <div class="skill-card"><i class="fas fa-puzzle-piece"></i><h3>Problem Solving</h3><p>Creative and structured approach to complex challenges.</p></div>
+      <div class="skill-card"><i class="fas fa-pen-nib"></i><h3>Design (Figma)</h3><p>Modern UI/UX design with user-first approach.</p></div>
+      <div class="skill-card"><i class="fas fa-laptop-code"></i><h3>Web Development</h3><p>Expertise in HTML, CSS, JavaScript, React.</p></div>
+      <div class="skill-card"><i class="fas fa-shield-alt"></i><h3>Cybersecurity</h3><p>Protecting systems and data with secure solutions.</p></div>
+      <div class="skill-card"><i class="fas fa-cloud"></i><h3>Cloud Computing</h3><p>Deploying and scaling apps on cloud platforms.</p></div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section id="workflow">
+    <h2>My Workflow</h2>
+    <p>A clear process that transforms ideas into powerful digital solutions.</p>
+    <div class="timeline">
+      <div class="timeline-step left"><div class="icon"><i class="fas fa-lightbulb"></i></div><div class="content"><h3>Plan</h3><p>Understanding requirements, researching, and creating a project roadmap.</p></div></div>
+      <div class="timeline-step right"><div class="icon"><i class="fas fa-pencil-ruler"></i></div><div class="content"><h3>Design</h3><p>Crafting modern, user-centered designs with Figma & design systems.</p></div></div>
+      <div class="timeline-step left"><div class="icon"><i class="fas fa-code"></i></div><div class="content"><h3>Develop</h3><p>Building scalable, responsive, and efficient applications with clean code.</p></div></div>
+      <div class="timeline-step right"><div class="icon"><i class="fas fa-shield-alt"></i></div><div class="content"><h3>Secure</h3><p>Implementing cybersecurity best practices for robust protection.</p></div></div>
+      <div class="timeline-step left"><div class="icon"><i class="fas fa-rocket"></i></div><div class="content"><h3>Deliver</h3><p>Testing, deploying, and launching products confidently to the cloud.</p></div></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 MyPortfolio. All Rights Reserved.</p>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/stephen-otwabe-b092aa297/"><i class="fab fa-linkedin"></i></a>
+      <a href="https://github.com/Stevecarl254"><i class="fab fa-github"></i></a>
+      <a href="https://www.instagram.com/stevo_carl/"><i class="fab fa-instagram"></i></a>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    const hamburger = document.querySelector('.hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    const closeNav = document.getElementById('closeNav');
+
+    hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
+    closeNav.addEventListener('click', () => mobileNav.classList.remove('open'));
+
+    // Footer animation
+    const footerLinks = document.querySelectorAll('.footer-links a');
+    const footerObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting) {
+          footerLinks.forEach((link, index) => {
+            setTimeout(() => link.classList.add('visible'), index * 200);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+    footerObserver.observe(document.querySelector('footer'));
+
+    // Scroll animations
+    function addScrollAnimation(selector, withIcon = false) {
+      const items = document.querySelectorAll(selector);
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const icon = entry.target.querySelector('.icon');
+          if(entry.isIntersecting) {
+            entry.target.classList.add('show');
+            if(withIcon && icon) {
+              icon.classList.add('bounce');
+              setTimeout(() => icon.classList.remove('bounce'), 700);
+            }
+          } else {
+            entry.target.classList.remove('show');
+          }
+        });
+      }, { threshold: 0.2 });
+      items.forEach(item => obs.observe(item));
+    }
+
+    addScrollAnimation('.skill-card');
+    addScrollAnimation('.timeline-step', true);
+  </script>
+</body>
+</html>
